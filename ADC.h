@@ -1,47 +1,49 @@
-#ifndef My_ADC_h
-#define My_ADC_h
+#ifndef _ADC_H_
+#define _ADC_H_
+
+#include <avr/io.h>
 
 #define READ_10_BIT
-//#define READ_8_BIT
+// #define READ_8_BIT
 
-
-//Init
+// Init
 ////////////////////////////////////////////////////////////////////////
 #ifdef READ_10_BIT
 void ADC_Init(void) {
-ADCSRA=(1<<ADEN)|(1<<ADPS2)|(ADPS1)|(ADPS0); //ADC enable, x128 prescaler
+  ADCSRA = (1 << ADEN) | (1 << ADPS2) | (ADPS1) |
+           (ADPS0); // ADC enable, x128 prescaler
 }
 #endif
 
 #ifdef READ_8_BIT
 void ADC_Init(void) {
-ADCSRA=(1<<ADEN)|(1<<ADLAR)|(1<<ADPS2)|(ADPS1)|(ADPS0); //ADC enable, x128 prescaler
+  ADCSRA = (1 << ADEN) | (1 << ADLAR) | (1 << ADPS2) | (ADPS1) |
+           (ADPS0); // ADC enable, x128 prescaler
 }
 #endif
 /////////////////////////////////////////////////////////////////////////
 
-
-
-//Read
+// Read
 ////////////////////////////////////////////////////////////////////////
 #ifdef READ_10_BIT
-uint16_t ADC_Read(uint8_t channel)
-{
-	uint8_t low, high;
-	ADMUX = (1 << REFS0) | (channel & 0x07);
-	ADCSRA |= (1 << ADSC);
-	while (ADCSRA & (1 << ADSC));
-	low  = ADCL;
-	high = ADCH;
-	return (high << 8) | low;
+uint16_t ADC_Read(uint8_t channel) {
+  uint8_t low, high;
+  ADMUX = (1 << REFS0) | (channel & 0x07);
+  ADCSRA |= (1 << ADSC);
+  while (ADCSRA & (1 << ADSC))
+    ;
+  low = ADCL;
+  high = ADCH;
+  return (high << 8) | low;
 }
 #endif
 
 #ifdef READ_8_BIT
-uint8_t ADC_Read (uint8_t channel) {
+uint8_t ADC_Read(uint8_t channel) {
   ADMUX |= (1 << REFS0) | channel; // channel 0-7 ADC
   ADCSRA |= (1 << ADSC);
-  while (ADCSRA & (1 << ADSC));
+  while (ADCSRA & (1 << ADSC))
+    ;
   return ADCH;
 }
 #endif
